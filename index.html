@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Profit Calc">
+<title>New Construction Profit Calculator</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3340;
+    --text:#e6edf3; --muted:#9aa7b4; --accent:#1f6feb; --accent2:#388bfd;
+    --green:#2ea043; --green-soft:#1a3a23; --red:#f85149; --red-soft:#3a1d1d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0d1117 0%,#0b0f14 100%);
+    color:var(--text);min-height:100vh;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 28px);
+    line-height:1.45;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+  header{padding:24px 4px 8px;}
+  h1{font-size:1.45rem;margin:0;font-weight:700;letter-spacing:-.02em;}
+  .sub{color:var(--muted);font-size:.9rem;margin-top:4px;}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-top:16px;
+  }
+  .card h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);margin:0 0 12px;font-weight:700;}
+
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  label{display:block;font-size:.92rem;color:var(--text);margin-bottom:6px;font-weight:500;}
+  .hint{color:var(--muted);font-weight:400;font-size:.82rem;}
+  .inputwrap{position:relative;display:flex;align-items:center;}
+  .affix{position:absolute;color:var(--muted);font-size:1.05rem;pointer-events:none;}
+  .affix.left{left:14px;}
+  .affix.right{right:14px;}
+  input[type="text"],input[type="number"]{
+    width:100%;font-size:1.15rem;font-weight:600;color:var(--text);
+    background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;
+    padding:14px 16px;outline:none;transition:border-color .15s,background .15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  input.pad-left{padding-left:30px;}
+  input.pad-right{padding-right:34px;}
+  input:focus{border-color:var(--accent2);background:#1a2230;}
+  input::placeholder{color:#5b6675;font-weight:500;}
+  /* hide number spinners */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  input[type=number]{-moz-appearance:textfield;}
+
+  /* results */
+  .results{background:linear-gradient(180deg,#161b22,#12161d);}
+  .row{display:flex;justify-content:space-between;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--line);}
+  .row:last-child{border-bottom:none;}
+  .row .k{color:var(--muted);font-size:.95rem;}
+  .row .v{font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;}
+  .row.minus .v{color:var(--red);}
+  .row.plus .v{color:var(--text);}
+
+  .profit{
+    margin-top:14px;border-radius:12px;padding:16px;text-align:center;
+    border:1.5px solid var(--green);background:var(--green-soft);
+  }
+  .profit.neg{border-color:var(--red);background:var(--red-soft);}
+  .profit .plabel{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);font-weight:700;}
+  .profit .pval{font-size:2.1rem;font-weight:800;margin-top:4px;
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--green);}
+  .profit.neg .pval{color:var(--red);}
+  .profit .pmargin{font-size:.92rem;color:var(--muted);margin-top:4px;}
+  .profit .pmargin b{color:var(--text);font-weight:700;}
+
+  .reset{display:block;width:100%;margin-top:18px;padding:13px;
+    background:transparent;border:1.5px solid var(--line);border-radius:12px;
+    color:var(--muted);font-size:.95rem;font-weight:600;cursor:pointer;}
+  .reset:active{background:var(--panel2);}
+  footer{text-align:center;color:#56616e;font-size:.78rem;margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>New Construction Profit Calculator</h1>
+    <div class="sub">Estimate profit on a build before you break ground.</div>
+  </header>
+
+  <div class="card">
+    <h2>Inputs</h2>
+
+    <div class="field">
+      <label for="lot">Lot purchase price</label>
+      <div class="inputwrap">
+        <span class="affix left">$</span>
+        <input id="lot" class="pad-left" type="text" inputmode="decimal" placeholder="100,000" value="100,000">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="sqft">House square footage</label>
+      <div class="inputwrap">
+        <input id="sqft" type="text" inputmode="decimal" placeholder="2,000" value="2,000">
+        <span class="affix right">sqft</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="buildpsf">Building price <span class="hint">per sqft</span></label>
+      <div class="inputwrap">
+        <span class="affix left">$</span>
+        <input id="buildpsf" class="pad-left" type="text" inputmode="decimal" placeholder="150" value="150">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="sellpsf">Selling price <span class="hint">per sqft</span></label>
+      <div class="inputwrap">
+        <span class="affix left">$</span>
+        <input id="sellpsf" class="pad-left" type="text" inputmode="decimal" placeholder="300" value="300">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="comm">Commission rate <span class="hint">% of total sale price</span></label>
+      <div class="inputwrap">
+        <input id="comm" class="pad-right" type="text" inputmode="decimal" placeholder="6" value="6">
+        <span class="affix right">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card results">
+    <h2>Results</h2>
+    <div class="row plus"><span class="k">Total sale price</span><span class="v" id="r-sale">—</span></div>
+    <div class="row minus"><span class="k">Total build cost</span><span class="v" id="r-build">—</span></div>
+    <div class="row minus"><span class="k">Lot purchase price</span><span class="v" id="r-lot">—</span></div>
+    <div class="row minus"><span class="k">Commission <span id="r-commrate" class="hint"></span></span><span class="v" id="r-comm">—</span></div>
+
+    <div class="profit" id="profitbox">
+      <div class="plabel">Total profit</div>
+      <div class="pval" id="r-profit">—</div>
+      <div class="pmargin">Profit margin: <b id="r-margin">—</b></div>
+    </div>
+  </div>
+
+  <button class="reset" id="reset">Reset to defaults</button>
+  <footer>Estimates only. Does not include closing costs, financing, permits, or taxes.</footer>
+</div>
+
+<script>
+  var DEFAULTS = {lot:"100,000", sqft:"2,000", buildpsf:"150", sellpsf:"300", comm:"6"};
+  var ids = ["lot","sqft","buildpsf","sellpsf","comm"];
+
+  function num(id){
+    var raw = document.getElementById(id).value.replace(/[^0-9.\-]/g,"");
+    var n = parseFloat(raw);
+    return isNaN(n) ? 0 : n;
+  }
+  function money(n){
+    var neg = n < 0;
+    var s = Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:0});
+    return (neg ? "-$" : "$") + s;
+  }
+  function pct(n){
+    return n.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1}) + "%";
+  }
+
+  function calc(){
+    var lot = num("lot");
+    var sqft = num("sqft");
+    var buildpsf = num("buildpsf");
+    var sellpsf = num("sellpsf");
+    var commRate = num("comm");
+
+    var buildCost = buildpsf * sqft;
+    var salePrice = sellpsf * sqft;
+    var commission = (commRate/100) * salePrice;
+    var profit = salePrice - buildCost - lot - commission;
+    var margin = salePrice > 0 ? (profit/salePrice)*100 : 0;
+
+    document.getElementById("r-sale").textContent = money(salePrice);
+    document.getElementById("r-build").textContent = "- " + money(buildCost);
+    document.getElementById("r-lot").textContent = "- " + money(lot);
+    document.getElementById("r-comm").textContent = "- " + money(commission);
+    document.getElementById("r-commrate").textContent = commRate ? "("+pct(commRate)+")" : "";
+    document.getElementById("r-profit").textContent = money(profit);
+    document.getElementById("r-margin").textContent = salePrice > 0 ? pct(margin) : "—";
+
+    var box = document.getElementById("profitbox");
+    if(profit < 0){ box.classList.add("neg"); } else { box.classList.remove("neg"); }
+  }
+
+  // live updates
+  ids.forEach(function(id){
+    document.getElementById(id).addEventListener("input", calc);
+  });
+
+  // format currency-ish fields with commas on blur (lot, sqft)
+  ["lot","sqft"].forEach(function(id){
+    document.getElementById(id).addEventListener("blur", function(){
+      var n = num(id);
+      if(n){ this.value = n.toLocaleString("en-US",{maximumFractionDigits:2}); }
+      calc();
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function(){
+    ids.forEach(function(id){ document.getElementById(id).value = DEFAULTS[id]; });
+    calc();
+  });
+
+  calc();
+</script>
+</body>
+</html>
