@@ -138,6 +138,14 @@
         <span class="affix right">%</span>
       </div>
     </div>
+
+    <div class="field">
+      <label for="closing">Closing costs <span class="hint">optional — leave at 0 if unused</span></label>
+      <div class="inputwrap">
+        <span class="affix left">$</span>
+        <input id="closing" class="pad-left" type="text" inputmode="decimal" placeholder="0" value="0">
+      </div>
+    </div>
   </div>
 
   <div class="card results">
@@ -146,6 +154,7 @@
     <div class="row minus"><span class="k">Total build cost</span><span class="v" id="r-build">—</span></div>
     <div class="row minus"><span class="k">Lot purchase price</span><span class="v" id="r-lot">—</span></div>
     <div class="row minus"><span class="k">Commission <span id="r-commrate" class="hint"></span></span><span class="v" id="r-comm">—</span></div>
+    <div class="row minus"><span class="k">Closing costs</span><span class="v" id="r-closing">—</span></div>
 
     <div class="profit" id="profitbox">
       <div class="plabel">Total profit</div>
@@ -155,12 +164,12 @@
   </div>
 
   <button class="reset" id="reset">Reset to defaults</button>
-  <footer>Estimates only. Does not include closing costs, financing, permits, or taxes.</footer>
+  <footer>Estimates only. Does not include financing, permits, or taxes.</footer>
 </div>
 
 <script>
-  var DEFAULTS = {lot:"100,000", sqft:"2,000", buildpsf:"150", sellpsf:"300", comm:"6"};
-  var ids = ["lot","sqft","buildpsf","sellpsf","comm"];
+  var DEFAULTS = {lot:"100,000", sqft:"2,000", buildpsf:"150", sellpsf:"300", comm:"6", closing:"0"};
+  var ids = ["lot","sqft","buildpsf","sellpsf","comm","closing"];
 
   function num(id){
     var raw = document.getElementById(id).value.replace(/[^0-9.\-]/g,"");
@@ -182,11 +191,12 @@
     var buildpsf = num("buildpsf");
     var sellpsf = num("sellpsf");
     var commRate = num("comm");
+    var closing = num("closing");
 
     var buildCost = buildpsf * sqft;
     var salePrice = sellpsf * sqft;
     var commission = (commRate/100) * salePrice;
-    var profit = salePrice - buildCost - lot - commission;
+    var profit = salePrice - buildCost - lot - commission - closing;
     var margin = salePrice > 0 ? (profit/salePrice)*100 : 0;
 
     document.getElementById("r-sale").textContent = money(salePrice);
@@ -194,6 +204,7 @@
     document.getElementById("r-lot").textContent = "- " + money(lot);
     document.getElementById("r-comm").textContent = "- " + money(commission);
     document.getElementById("r-commrate").textContent = commRate ? "("+pct(commRate)+")" : "";
+    document.getElementById("r-closing").textContent = "- " + money(closing);
     document.getElementById("r-profit").textContent = money(profit);
     document.getElementById("r-margin").textContent = salePrice > 0 ? pct(margin) : "—";
 
@@ -206,8 +217,8 @@
     document.getElementById(id).addEventListener("input", calc);
   });
 
-  // format currency-ish fields with commas on blur (lot, sqft)
-  ["lot","sqft"].forEach(function(id){
+  // format currency-ish fields with commas on blur (lot, sqft, closing)
+  ["lot","sqft","closing"].forEach(function(id){
     document.getElementById(id).addEventListener("blur", function(){
       var n = num(id);
       if(n){ this.value = n.toLocaleString("en-US",{maximumFractionDigits:2}); }
